@@ -1,0 +1,57 @@
+{
+	"name": "n8n-nodes-tidybytetools",
+	"version": "0.1.0",
+	"description": "n8n node for the free Tidy Byte Tools API: repair JSON, chunk Markdown for RAG, normalize dates, diff text, sanitize HTML, convert YAML and format SQL.",
+	"license": "MIT",
+	"homepage": "https://github.com/tidybytetools/n8n-nodes-tidybytetools",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"json-repair",
+		"markdown-chunking",
+		"rag",
+		"date-normalize",
+		"tidybytetools"
+	],
+	"author": {
+		"name": "Tidy Byte Tools",
+		"email": "support@tidybytetools.com",
+		"url": "https://tidybytetools.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/tidybytetools/n8n-nodes-tidybytetools.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/TidyByteToolsApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/TidyByteTools/TidyByteTools.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
