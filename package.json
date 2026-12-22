@@ -1,8 +1,12 @@
 {
 	"name": "n8n-nodes-tidybytetools",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node for the free Tidy Byte Tools API: repair JSON, chunk Markdown for RAG, normalize dates, diff text, sanitize HTML, convert YAML and format SQL.",
 	"license": "MIT",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
 	"homepage": "https://github.com/tidybytetools/n8n-nodes-tidybytetools",
 	"keywords": [
 		"n8n-community-node-package",
