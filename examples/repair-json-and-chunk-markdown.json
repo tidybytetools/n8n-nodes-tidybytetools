@@ -1,0 +1,66 @@
+{
+  "name": "Tidy Byte Tools example: fix AI JSON, then split Markdown",
+  "nodes": [
+    {
+      "id": "t1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n1",
+      "name": "Repair JSON",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "data",
+        "operation": "repairJson",
+        "text": "{name: 'Ada', ok: True,}"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Chunk Markdown",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "chunkMarkdown",
+        "text": "# Guide\n\nIntro.\n\n## Setup\n\nInstall it.\n\n## Use\n\nRun it.",
+        "maxChars": 400
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Repair JSON",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Chunk Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

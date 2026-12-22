@@ -39,6 +39,15 @@ Repair JSON, with input `{name: 'Ada', ok: True,}`:
 
 Use `{{ $json.result.value }}` in the next node.
 
+## Example workflow
+
+Import [examples/repair-json-and-chunk-markdown.json](examples/repair-json-and-chunk-markdown.json) into n8n: open a workflow, then use the menu and pick Import from File, or paste the JSON on the canvas. It has a Start node and two Tidy Byte Tools nodes:
+
+1. **Repair JSON** turns the broken text into real JSON.
+2. **Chunk Markdown** splits a short guide at its headings.
+
+Press **Execute workflow**. You do not need a key. We ran both nodes in n8n. Repair JSON gave back the fixed JSON, and Chunk Markdown gave 3 chunks, one for each heading.
+
 ## Install
 
 In n8n, go to **Settings > Community Nodes > Install** and enter `n8n-nodes-tidybytetools`.
