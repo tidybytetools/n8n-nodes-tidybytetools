@@ -17,7 +17,7 @@ AI nodes often send back JSON with a missing quote or an extra comma, and your n
 | Text | Normalize Date | Dates come in like "March 14, 2026 3:00 PM" and you need UTC or another timezone |
 | Text | Sanitize HTML | You need to strip scripts and unsafe tags before saving or sending HTML |
 
-The node can also be used as a tool by the n8n AI Agent.
+The node can also be used as a tool by the n8n AI Agent. See [Use with n8n AI Agent](#use-with-n8n-ai-agent).
 
 ## Sample output
 
@@ -48,10 +48,37 @@ Import [examples/repair-json-and-chunk-markdown.json](examples/repair-json-and-c
 
 Press **Execute workflow**. You do not need a key. We ran both nodes in n8n. Repair JSON gave back the fixed JSON, and Chunk Markdown gave 3 chunks, one for each heading.
 
-## Install
+## Installation
 
-In n8n, go to **Settings > Community Nodes > Install** and enter `n8n-nodes-tidybytetools`.
-Follow the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) if you self-host.
+### Self-hosted n8n
+
+1. Open n8n and go to **Settings > Community Nodes**.
+2. Select **Install**.
+3. Enter `n8n-nodes-tidybytetools` and select **Install**.
+4. Add the **Tidy Byte Tools** node to a workflow from the nodes panel.
+
+From the command line, you can also run `npm install n8n-nodes-tidybytetools` in your n8n nodes folder (usually `~/.n8n/nodes`) and restart n8n. See the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/).
+
+### n8n Cloud
+
+n8n Cloud only lets you install community nodes that n8n has verified, from the nodes panel. This node is not verified yet, so for now use it on self-hosted n8n. Once it is verified, you will be able to install it on n8n Cloud: open the **nodes panel** on the canvas, search for **Tidy Byte Tools**, and select **Install**.
+
+## Use with n8n AI Agent
+
+The Tidy Byte Tools node can be attached to an n8n **AI Agent** as a tool, so the agent can fix broken JSON, split Markdown, clean up dates or sanitize HTML when it needs to.
+
+1. Add an **AI Agent** node to your workflow and connect a chat model to it.
+2. Click **+** under the agent's **Tool** input and add the **Tidy Byte Tools** node.
+3. Pick the **Resource** and **Operation** you want the agent to use, for example **Data > Repair JSON**.
+4. On the input field (for example **Text** for Repair JSON), switch on the option that lets the model define the parameter. n8n fills the field with `$fromAI()`, for example:
+
+```text
+{{ $fromAI('text', 'The broken JSON text to repair', 'string') }}
+```
+
+5. Run the agent. It calls the tool and gets the result back as JSON.
+
+Add one Tidy Byte Tools node per operation you want the agent to have. A credential is optional, the same as in a normal workflow.
 
 ## Credentials
 
@@ -76,9 +103,26 @@ Then add a **Tidy Byte Tools API** credential in n8n and paste the key. The key 
 
 For whole files and big batches, use the paid Apify actors, such as [Markdown RAG Chunker](https://apify.com/tidybytetools/markdown-rag-chunker), [PDF Table Pull](https://apify.com/tidybytetools/pdf-table-pull) and [Doc to Markdown](https://apify.com/tidybytetools/doc-to-markdown). Free local versions live at [github.com/tidybytetools](https://github.com/tidybytetools).
 
+## Benchmark
+
+The Markdown chunking behind this node is tested in our public benchmark, which runs our free tools and popular free tools on the same files and shows every result, wins and losses. From the Dec 21, 2026 run:
+
+- Markdown chunking: 0 broken tables and 0 broken code blocks, vs 20 broken tables and 10 broken code blocks for LangChain's header + recursive splitter.
+- Broken JSON repair: 40 of 40 broken JSON cases fixed exactly, vs 37 of 40 for `json_repair`.
+
+Full results and method: [tidybytetools.com/benchmarks](https://tidybytetools.com/benchmarks/?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-tidybytetools).
+
 ## Compatibility
 
 Built with the official `@n8n/node-cli` (n8n nodes API version 1). Lint passes with the n8n community-node rules.
+
+## More from Tidy Byte Tools
+
+- Website and free browser tools: [tidybytetools.com](https://tidybytetools.com/?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-tidybytetools) · [tidybytetools.com/tools](https://tidybytetools.com/tools/?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-tidybytetools)
+- Benchmark: [tidybytetools.com/benchmarks](https://tidybytetools.com/benchmarks/?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-tidybytetools)
+- LangChain: [langchain-tidybytetools](https://github.com/tidybytetools/langchain-tidybytetools)
+- LlamaIndex: [llama-index-tidybytetools](https://github.com/tidybytetools/llama-index-tidybytetools)
+- MCP servers for AI helpers: [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=tidybytetools)
 
 ## License
 
