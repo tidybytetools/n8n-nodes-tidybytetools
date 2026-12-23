@@ -48,6 +48,16 @@ Import [examples/repair-json-and-chunk-markdown.json](examples/repair-json-and-c
 
 Press **Execute workflow**. You do not need a key. We ran both nodes in n8n. Repair JSON gave back the fixed JSON, and Chunk Markdown gave 3 chunks, one for each heading.
 
+## Ready-to-Import Workflow Templates
+
+The [templates](templates/) folder has three full workflows you can import and run right away. See [templates/README.md](templates/README.md) for what each one does and the import steps.
+
+- [Turn Any Web Page Into Clean RAG Markdown Chunks](templates/web-page-to-rag-markdown-chunks.json): reads a web page as Markdown with the free Tidy Byte Tools page reader and splits it into heading-based chunks for RAG.
+- [Clean & Normalize Messy API JSON, SQL, and Dates](templates/repair-and-normalize-api-json-dates.json): repairs broken JSON, normalizes a date inside it to ISO-8601 UTC, and pretty-prints a SQL query.
+- [AI Agent with Tidy Byte Tools Utility Toolkit](templates/ai-agent-data-utility-toolkit.json): a chat AI Agent with four Tidy Byte Tools tools attached (Repair JSON, Convert YAML and JSON, Format SQL, Normalize Date).
+
+To import one: install the node (see Installation below), open a workflow in n8n, then use the menu and pick **Import from File**. No key is needed to start. For 200 calls a day, get a free key at [tidybytetools.com/api](https://tidybytetools.com/api/).
+
 ## Installation
 
 ### Self-hosted n8n

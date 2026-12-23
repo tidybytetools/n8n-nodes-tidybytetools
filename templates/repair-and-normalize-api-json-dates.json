@@ -1,0 +1,201 @@
+{
+  "name": "Clean & Normalize Messy API JSON, SQL, and Dates",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Clean and normalize messy API JSON, SQL and dates\n\nMessy data from webhooks, exports and AI answers often breaks the next step: JSON with single quotes, trailing commas or Python values, and dates written every which way. This workflow fixes both with the **Tidy Byte Tools** node, and pretty-prints a SQL query on the side.\n\n**Steps**\n1. **Sample messy input**: broken JSON that holds a date, plus a one-line SQL query.\n2. **Repair JSON**: fixes the broken JSON and returns real JSON in \\`result.value\\`.\n3. **Normalize date**: reads the \\`created\\` date from the repaired JSON and turns it into ISO-8601 in UTC.\n4. **Format SQL**: pretty-prints the SQL query with upper-case keywords.\n\n**Before you start**: install the community node \\`n8n-nodes-tidybytetools\\` (Settings > Community Nodes, self-hosted n8n).\n\nClick **Execute workflow** to try it with the sample data.",
+        "width": 480,
+        "height": 560,
+        "color": 4
+      },
+      "id": "9b511704-294e-56d9-98e7-bf4b17b07e44",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Use it in your own pipeline\n- **Webhook:** send \\`POST\\` with JSON body \\`{\"payload\": \"<broken JSON text>\", \"sql\": \"<SQL query>\"}\\`. Fields you leave out fall back to the sample data. The Webhook answers with the last node's output.\n- **Your date field:** on **Normalize date**, change \\`created\\` in the Date Text expression to your own field name.\n- **Timezones:** set **Source Timezone** if the date has no timezone, and **Target Timezone** to the zone you want (for example \\`America/Chicago\\`). Use **Date Order** for dates like 03/04/2026.\n- **Results:** the repaired JSON is \\`{{ $json.result.value }}\\` on Repair JSON. The normalized date is \\`{{ $json.result.utc }}\\` (ISO-8601, UTC) or \\`{{ $json.result.iso }}\\` (in the target timezone). The formatted SQL is \\`{{ $json.result.text }}\\`.\n- **Key (optional):** works without a key (50 calls a day per IP). For 200 calls a day, get a free key at https://tidybytetools.com/api/ and add a **Tidy Byte Tools API** credential.\n- Limit: up to 16 KB of input per call.",
+        "width": 560,
+        "height": 520,
+        "color": 5
+      },
+      "id": "ffefe10a-4b80-5fc5-917d-3d550a1b8700",
+      "name": "Use it in your own pipeline",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -440
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "413782c2-f45d-57b0-9adf-fd6fe37337e3",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "repair-and-normalize-json",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "563c8fb2-c65d-54ac-9cbc-cfa79b87442c",
+      "name": "Webhook (optional)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        200
+      ],
+      "webhookId": "5dcec3d6-485e-5959-b9f2-7bc1a576273a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec1a2099-ef06-568f-a7ea-80388de9f911",
+              "name": "payload",
+              "value": "={{ $json.body?.payload || $json.payload || \"{name: 'Ada', plan: \\\"pro\\\", created: 'March 14, 2026 3:00 PM', tags: ['ai', 'n8n',], active: True,}\" }}",
+              "type": "string"
+            },
+            {
+              "id": "99002360-0f1a-5dc7-9a01-f30541bd1e78",
+              "name": "sql",
+              "value": "={{ $json.body?.sql || $json.sql || \"select id, name, created_at from customers where plan = 'pro' and created_at > '2026-03-01' order by created_at desc\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "794ac342-8c65-5ddc-b446-f99f9e735987",
+      "name": "Sample messy input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "data",
+        "operation": "repairJson",
+        "text": "={{ $json.payload }}"
+      },
+      "id": "d3466153-7ddc-5df2-8a6c-f3b67ea1b0af",
+      "name": "Repair JSON (Tidy Byte Tools)",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "normalizeDate",
+        "text": "={{ $json.result.value.created }}",
+        "sourceTimezone": "UTC",
+        "targetTimezone": "UTC",
+        "dateOrder": "auto"
+      },
+      "id": "4776df20-db9a-5344-a4c7-e33813b29164",
+      "name": "Normalize date (Tidy Byte Tools)",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "data",
+        "operation": "formatSql",
+        "sql": "={{ $json.sql }}",
+        "keywordCase": "upper"
+      },
+      "id": "1e25dff4-82c5-5f30-9a04-0ed4c313a287",
+      "name": "Format SQL (Tidy Byte Tools)",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Sample messy input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (optional)": {
+      "main": [
+        [
+          {
+            "node": "Sample messy input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample messy input": {
+      "main": [
+        [
+          {
+            "node": "Repair JSON (Tidy Byte Tools)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format SQL (Tidy Byte Tools)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repair JSON (Tidy Byte Tools)": {
+      "main": [
+        [
+          {
+            "node": "Normalize date (Tidy Byte Tools)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "name": "AI Agent with Tidy Byte Tools Utility Toolkit",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Agent with the Tidy Byte Tools utility toolkit\n\nAn n8n **AI Agent** that can call four **Tidy Byte Tools** tools while it answers:\n- **Repair JSON**: fix broken or cut-off JSON, for example from another AI step.\n- **Convert YAML and JSON**: YAML to JSON or JSON to YAML.\n- **Format SQL**: pretty-print a SQL query.\n- **Normalize date**: parse a messy date and convert its timezone.\n\nEach tool is a Tidy Byte Tools node connected to the agent's **Tool** input. The input fields use \\`{{ $fromAI(...) }}\\`, so the model fills them in.\n\n**Before you start**: install the community node \\`n8n-nodes-tidybytetools\\` (Settings > Community Nodes, self-hosted n8n).",
+        "width": 520,
+        "height": 440,
+        "color": 4
+      },
+      "id": "5fd532b1-44ab-5cce-97c6-91a9e2e2353b",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Setup (about 1 minute)\n1. Add any chat model under the agent, for example **OpenAI Chat Model**, **Anthropic Chat Model** or **Google Gemini Chat Model**, and pick its credential.\n2. Optional: the tools work without a key (50 calls a day per IP). For 200 calls a day, get a free key at https://tidybytetools.com/api/ and add a **Tidy Byte Tools API** credential on each tool.\n3. Open the chat and try: *\"Fix this JSON: {name: 'Ada', ok: True,}\"* or *\"What is March 14, 2026 3:00 PM in Tokyo time?\"*\n\nThe **Normalize date** tool converts from UTC to UTC by default. Change its Source and Target Timezone, or let the model fill them by switching those fields to be defined by the model.",
+        "width": 560,
+        "height": 360,
+        "color": 5
+      },
+      "id": "be7f97a4-c604-5a17-89c0-d5020b6f80eb",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        -400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "129d5a43-3392-51b3-a3f1-c95927de4cf4",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant that cleans up data. When the user gives you broken JSON, YAML or JSON to convert, a SQL query to format, or a date to normalize, use the matching Tidy Byte Tools tool instead of doing it by hand. Show the tool result in your answer."
+        }
+      },
+      "id": "8d2a5373-b859-5977-b5c7-07bfc2607a40",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "data",
+        "operation": "repairJson",
+        "text": "={{ $fromAI('text', 'The broken JSON text to repair', 'string') }}"
+      },
+      "id": "343277fd-bf17-525f-8d51-4b76d75887f9",
+      "name": "Repair JSON tool",
+      "type": "n8n-nodes-tidybytetools.tidyByteToolsTool",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "data",
+        "operation": "convertYaml",
+        "text": "={{ $fromAI('text', 'The YAML or JSON text to convert', 'string') }}",
+        "direction": "auto"
+      },
+      "id": "54128316-1539-5c19-b1fe-88a937190e20",
+      "name": "Convert YAML and JSON tool",
+      "type": "n8n-nodes-tidybytetools.tidyByteToolsTool",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "data",
+        "operation": "formatSql",
+        "sql": "={{ $fromAI('sql', 'The SQL query to pretty print', 'string') }}",
+        "keywordCase": "upper"
+      },
+      "id": "bade4dfb-d546-5696-9fa4-14ffbaabe22d",
+      "name": "Format SQL tool",
+      "type": "n8n-nodes-tidybytetools.tidyByteToolsTool",
+      "typeVersion": 1,
+      "position": [
+        160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "normalizeDate",
+        "text": "={{ $fromAI('text', 'The date as written, for example March 14 2026 3:00 PM', 'string') }}",
+        "sourceTimezone": "UTC",
+        "targetTimezone": "UTC",
+        "dateOrder": "auto"
+      },
+      "id": "1d6733fa-2546-55d4-a2db-597b3921e920",
+      "name": "Normalize date tool",
+      "type": "n8n-nodes-tidybytetools.tidyByteToolsTool",
+      "typeVersion": 1,
+      "position": [
+        320,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repair JSON tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert YAML and JSON tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format SQL tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize date tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "name": "Turn Any Web Page Into Clean RAG Markdown Chunks",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Turn any web page into clean RAG Markdown chunks\n\nGive this workflow a web address. It reads the page as clean Markdown with the free **Tidy Byte Tools web page reader** (no sign-up, no key), then the **Tidy Byte Tools** node splits that Markdown at its headings into chunks you can send to embeddings and a vector store.\n\n**Steps**\n1. **Page URL**: holds the sample address. Change it, or let the Webhook fill it in.\n2. **Read page as Markdown**: calls \\`https://api.tidybytetools.com/r/<url>?format=json\\` and passes the page's Markdown on.\n3. **Chunk Markdown (Tidy Byte Tools)**: splits at headings, keeps tables and code blocks whole.\n4. **Split chunks into items**: one item per chunk, ready for embeddings.\n\n**Before you start**: install the community node \\`n8n-nodes-tidybytetools\\` (Settings > Community Nodes, self-hosted n8n).\n\nClick **Execute workflow** to try it with the sample page.",
+        "width": 480,
+        "height": 560,
+        "color": 4
+      },
+      "id": "b31bd82c-b1d2-5d30-a769-86c09c71c2da",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Setup and tips\n- **Key (optional):** the Tidy Byte Tools node works without a key (50 calls a day per IP). For 200 calls a day, get a free key at https://tidybytetools.com/api/ and add it as a **Tidy Byte Tools API** credential on the node.\n- **Webhook:** the Webhook accepts \\`POST\\`. Send a JSON body \\`{\"url\": \"https://example.com\"}\\` with header \\`Content-Type: application/json\\`. The Webhook answers with the chunks when the last node finishes.\n- **Size:** the reader allows 20 calls a minute. The free API takes up to 16 KB of Markdown per call, so very long pages may need to be split first.\n- **Chunk size:** change **Max Characters** and **Overlap Characters** on the Chunk Markdown node. Turn on **Prefix Heading Path** to start each chunk with its headings.\n- Each chunk has \\`text\\`, \\`headingPath\\`, \\`index\\` and \\`chars\\`.",
+        "width": 520,
+        "height": 420,
+        "color": 5
+      },
+      "id": "397e435b-88a5-5cd1-8838-e0f54c6b7531",
+      "name": "Setup and tips",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "92da9151-27be-563a-931d-280ac1b2c4b5",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "web-page-to-rag-markdown",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "ee9fd064-269c-5150-9b42-e1fbf51ec926",
+      "name": "Webhook (optional)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        200
+      ],
+      "webhookId": "20e0d948-d70a-5463-a1a2-c97ed9be7eb7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4971c3eb-0dc0-5762-b245-741af8434ebc",
+              "name": "url",
+              "value": "={{ $json.body?.url || $json.query?.url || 'https://docs.n8n.io/' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6486e683-bb71-5052-b9a0-b98f2b6cd7fe",
+      "name": "Page URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.tidybytetools.com/r/{{ $json.url }}?format=json",
+        "options": {}
+      },
+      "id": "d0c07f37-b9ec-5b2c-8c59-c72dc29a9345",
+      "name": "Read page as Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "chunkMarkdown",
+        "text": "={{ $json.markdown }}",
+        "maxChars": 1500,
+        "overlapChars": 0,
+        "prefixPath": true
+      },
+      "id": "e027a8ce-8010-5543-8f3f-0c6edab92ae3",
+      "name": "Chunk Markdown (Tidy Byte Tools)",
+      "type": "n8n-nodes-tidybytetools.tidyByteTools",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result.chunks",
+        "options": {}
+      },
+      "id": "7eceb88e-717d-5dc4-ae84-9a4ba95c5d7b",
+      "name": "Split chunks into items",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Page URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (optional)": {
+      "main": [
+        [
+          {
+            "node": "Page URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page URL": {
+      "main": [
+        [
+          {
+            "node": "Read page as Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read page as Markdown": {
+      "main": [
+        [
+          {
+            "node": "Chunk Markdown (Tidy Byte Tools)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunk Markdown (Tidy Byte Tools)": {
+      "main": [
+        [
+          {
+            "node": "Split chunks into items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
